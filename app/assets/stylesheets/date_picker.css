@@ -15,7 +15,7 @@
   --rd-hover-bg: var(--color-secondary);
   --rd-hover-border: var(--color-border-dark);
   --rd-button-icon: var(--color-text);
-  --rd-accent: var(--color-link);
+  --rd-accent: var(--color-primary);
   --rd-accent-strong: var(--color-primary);
   --rd-accent-dark: var(--color-primary);
   --rd-accent-muted: var(--color-selected);

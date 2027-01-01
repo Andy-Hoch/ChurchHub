@@ -1,5 +1,28 @@
 require "test_helper"
 
+# Chrome 158+ rejects the "*" origin Capybara 3.40 uses to clear browser data
+# after each test. This mirrors Capybara's own fix, which is not released yet.
+# Remove it with the next Capybara release: https://github.com/teamcapybara/capybara/issues/2865
+module ChromeDriverResetFix
+  def reset!
+    origin = origin_before_reset if @browser
+    super
+  rescue Selenium::WebDriver::Error::InvalidArgumentError
+    execute_cdp("Network.clearBrowserCookies")
+    execute_cdp("Storage.clearDataForOrigin", origin: origin, storageTypes: "local_storage") if origin
+  end
+
+  private
+    def origin_before_reset
+      switch_to_window(window_handles.first)
+      current_url[%r{\Ahttps?://[^/]+}]
+    rescue *unhandled_alert_errors
+      accept_unhandled_reset_alert
+      retry
+    end
+end
+Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeDriverResetFix)
+
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ] do |options|
     options.add_option("goog:loggingPrefs", { browser: "ALL" })
